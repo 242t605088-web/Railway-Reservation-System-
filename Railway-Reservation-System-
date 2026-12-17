@@ -1,0 +1,313 @@
+
+import java.util.ArrayList;
+import java.util.Scanner;
+
+class Train {
+    int trainNumber;
+    String trainName;
+    String source;
+    String destination;
+    int availableSeats;
+    double fare;
+
+    Train(int trainNumber, String trainName, String source,
+          String destination, int availableSeats, double fare) {
+
+        this.trainNumber = trainNumber;
+        this.trainName = trainName;
+        this.source = source;
+        this.destination = destination;
+        this.availableSeats = availableSeats;
+        this.fare = fare;
+    }
+
+    void displayTrain() {
+        System.out.println("--------------------------------");
+        System.out.println("Train Number: " + trainNumber);
+        System.out.println("Train Name: " + trainName);
+        System.out.println("Source: " + source);
+        System.out.println("Destination: " + destination);
+        System.out.println("Available Seats: " + availableSeats);
+        System.out.println("Ticket Fare: Rs." + fare);
+        System.out.println("--------------------------------");
+    }
+}
+
+class Booking {
+    int pnr;
+    String passengerName;
+    int age;
+    Train train;
+    boolean active;
+
+    Booking(int pnr, String passengerName, int age, Train train) {
+        this.pnr = pnr;
+        this.passengerName = passengerName;
+        this.age = age;
+        this.train = train;
+        this.active = true;
+    }
+
+    void displayBooking() {
+        System.out.println("--------------------------------");
+        System.out.println("PNR Number: " + pnr);
+        System.out.println("Passenger Name: " + passengerName);
+        System.out.println("Age: " + age);
+        System.out.println("Train: " + train.trainName);
+        System.out.println("Train Number: " + train.trainNumber);
+        System.out.println("From: " + train.source);
+        System.out.println("To: " + train.destination);
+        System.out.println("Fare: Rs." + train.fare);
+        System.out.println("Status: " + (active ? "CONFIRMED" : "CANCELLED"));
+        System.out.println("--------------------------------");
+    }
+}
+
+public class Main {
+
+    static Scanner sc = new Scanner(System.in);
+
+    static ArrayList<Train> trains = new ArrayList<>();
+    static ArrayList<Booking> bookings = new ArrayList<>();
+
+    static int nextPNR = 1001;
+
+    // Add sample trains
+    static void loadTrains() {
+
+        trains.add(new Train(101, "Express Express",
+                "Hyderabad", "Bangalore", 50, 650));
+
+        trains.add(new Train(102, "Super Fast Express",
+                "Chennai", "Hyderabad", 40, 550));
+
+        trains.add(new Train(103, "Rajdhani Express",
+                "Delhi", "Mumbai", 60, 1200));
+
+        trains.add(new Train(104, "Vande Bharat",
+                "Bangalore", "Chennai", 30, 900));
+
+        trains.add(new Train(105, "Intercity Express",
+                "Hyderabad", "Chennai", 45, 700));
+    }
+
+    // Display all trains
+    static void viewTrains() {
+
+        System.out.println("\n===== AVAILABLE TRAINS =====");
+
+        for (Train t : trains) {
+            t.displayTrain();
+        }
+    }
+
+    // Search trains
+    static void searchTrain() {
+
+        sc.nextLine();
+
+        System.out.print("Enter Source: ");
+        String source = sc.nextLine();
+
+        System.out.print("Enter Destination: ");
+        String destination = sc.nextLine();
+
+        boolean found = false;
+
+        for (Train t : trains) {
+
+            if (t.source.equalsIgnoreCase(source)
+                    && t.destination.equalsIgnoreCase(destination)) {
+
+                t.displayTrain();
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No trains found!");
+        }
+    }
+
+    // Book ticket
+    static void bookTicket() {
+
+        System.out.print("Enter Train Number: ");
+        int number = sc.nextInt();
+        sc.nextLine();
+
+        Train selectedTrain = null;
+
+        for (Train t : trains) {
+            if (t.trainNumber == number) {
+                selectedTrain = t;
+                break;
+            }
+        }
+
+        if (selectedTrain == null) {
+            System.out.println("Invalid Train Number!");
+            return;
+        }
+
+        if (selectedTrain.availableSeats <= 0) {
+            System.out.println("No seats available!");
+            return;
+        }
+
+        System.out.print("Enter Passenger Name: ");
+        String name = sc.nextLine();
+
+        if (name.trim().isEmpty()) {
+            System.out.println("Name cannot be empty!");
+            return;
+        }
+
+        System.out.print("Enter Passenger Age: ");
+        int age = sc.nextInt();
+
+        if (age <= 0 || age > 120) {
+            System.out.println("Invalid age!");
+            return;
+        }
+
+        Booking booking = new Booking(
+                nextPNR,
+                name,
+                age,
+                selectedTrain
+        );
+
+        bookings.add(booking);
+
+        selectedTrain.availableSeats--;
+
+        System.out.println("\n===== TICKET BOOKED SUCCESSFULLY =====");
+
+        booking.displayBooking();
+
+        nextPNR++;
+    }
+
+    // View all bookings
+    static void viewBookings() {
+
+        if (bookings.isEmpty()) {
+            System.out.println("No bookings found!");
+            return;
+        }
+
+        System.out.println("\n===== BOOKING DETAILS =====");
+
+        for (Booking b : bookings) {
+            b.displayBooking();
+        }
+    }
+
+    // Search booking using PNR
+    static void checkPNR() {
+
+        System.out.print("Enter PNR Number: ");
+        int pnr = sc.nextInt();
+
+        for (Booking b : bookings) {
+
+            if (b.pnr == pnr) {
+                b.displayBooking();
+                return;
+            }
+        }
+
+        System.out.println("PNR Number Not Found!");
+    }
+
+    // Cancel ticket
+    static void cancelTicket() {
+
+        System.out.print("Enter PNR Number: ");
+        int pnr = sc.nextInt();
+
+        for (Booking b : bookings) {
+
+            if (b.pnr == pnr) {
+
+                if (!b.active) {
+                    System.out.println("Ticket already cancelled!");
+                    return;
+                }
+
+                b.active = false;
+                b.train.availableSeats++;
+
+                System.out.println("Ticket Cancelled Successfully!");
+                return;
+            }
+        }
+
+        System.out.println("Invalid PNR Number!");
+    }
+
+    // Main menu
+    public static void main(String[] args) {
+
+        loadTrains();
+
+        int choice;
+
+        do {
+
+            System.out.println("\n==================================");
+            System.out.println("   RAILWAY RESERVATION SYSTEM");
+            System.out.println("==================================");
+
+            System.out.println("1. View All Trains");
+            System.out.println("2. Search Train");
+            System.out.println("3. Book Ticket");
+            System.out.println("4. View Bookings");
+            System.out.println("5. Check PNR Status");
+            System.out.println("6. Cancel Ticket");
+            System.out.println("7. Exit");
+
+            System.out.print("\nEnter Your Choice: ");
+
+            choice = sc.nextInt();
+
+            switch (choice) {
+
+                case 1:
+                    viewTrains();
+                    break;
+
+                case 2:
+                    searchTrain();
+                    break;
+
+                case 3:
+                    bookTicket();
+                    break;
+
+                case 4:
+                    viewBookings();
+                    break;
+
+                case 5:
+                    checkPNR();
+                    break;
+
+                case 6:
+                    cancelTicket();
+                    break;
+
+                case 7:
+                    System.out.println("Thank You for Using Railway Reservation System!");
+                    break;
+
+                default:
+                    System.out.println("Invalid Choice! Try Again.");
+            }
+
+        } while (choice != 7);
+
+        sc.close();
+    }
+}
